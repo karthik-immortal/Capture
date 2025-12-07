@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Verification</title>
+</head>
+<body>
+  <h2>Photo & Location Capture</h2>
+
+  <video id="video" width="300" autoplay></video><br>
+  <button id="captureBtn">Take Photo</button>
+
+  <canvas id="canvas" width="300" height="225" style="display:none;"></canvas>
+  <img id="photo" style="width:300px; display:none;">
+
+  <p id="location"></p>
+
+  <script>
+    // Camera Access
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        document.getElementById("video").srcObject = stream;
+      })
+      .catch(err => alert("Camera access blocked: " + err));
+
+    document.getElementById("captureBtn").onclick = function () {
+      let canvas = document.getElementById("canvas");
+      let video = document.getElementById("video");
+
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      let imageData = canvas.toDataURL("image/png");
+      document.getElementById("photo").src = imageData;
+      document.getElementById("photo").style.display = "block";
+
+      // Location Access
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            document.getElementById("location").innerHTML =
+              "Latitude: " + pos.coords.latitude +
+              "<br>Longitude: " + pos.coords.longitude;
+          },
+          err => alert("Location access blocked: " + err.message)
+        );
+      }
+    };
+  </script>
+</body>
+</html>
